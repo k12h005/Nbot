@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: pdf-summarizer-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - GROK_API_KEY=${GROK_API_KEY}
+      - GROK_BASE_URL=https://api.x.ai/v1
+      - GROK_MODEL=grok-2-1212
+    networks:
+      - pdf-net
+
+  frontend:
+    build: ./frontend
+    container_name: pdf-summarizer-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - pdf-net
+
+networks:
+  pdf-net:
+    driver: bridge
